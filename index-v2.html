@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tools v3 - Bộ công cụ tiện ích Web</title>
+  <link rel="icon" type="image/png" href="1798177575562.png" />
+  <link rel="apple-touch-icon" href="1798177575562.png" />
+  <!-- Thư viện tạo mã QR & đọc mã QR từ ảnh -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --border: #334155;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 14px 48px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .site-icon {
+      width: 68px;
+      height: 68px;
+      border-radius: 18px;
+      object-fit: cover;
+      margin-bottom: 10px;
+      box-shadow: 0 8px 24px rgba(59, 130, 246, 0.3);
+      border: 2px solid var(--border);
+    }
+
+    @keyframes morphIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.92) translateY(14px);
+        border-radius: 36px;
+        filter: blur(4px);
+      }
+      55% {
+        opacity: 1;
+        transform: scale(1.015) translateY(-2px);
+        border-radius: 18px;
+        filter: blur(0px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+        border-radius: 14px;
+        filter: blur(0px);
+      }
+    }
+
+    .morph-enter {
+      animation: morphIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    header h1 {
+      font-size: 1.7rem;
+      margin-bottom: 6px;
+      background: linear-gradient(90deg, #60a5fa, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .warn-box {
+      display: none;
+      background: #451a03;
+      border: 1px solid #f59e0b;
+      color: #fde68a;
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+    }
+
+    .perm-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .perm-status {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.84rem;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .badge.ok {
+      border-color: var(--success);
+      color: #6ee7b7;
+    }
+
+    .badge.deny {
+      border-color: var(--danger);
+      color: #fca5a5;
+    }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.08s;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn:hover { background: var(--primary-hover); }
+    .btn:active { transform: scale(0.98); }
+    .btn.secondary { background: #334155; }
+    .btn.secondary:hover { background: #475569; }
+    .btn.success { background: var(--success); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .tool-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .tool-card:hover {
+      background: var(--card-hover);
+      border-color: #60a5fa;
+      transform: translateY(-2px);
+    }
+
+    .tool-card.active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.35);
+    }
+
+    .tool-icon {
+      font-size: 1.4rem;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .tool-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 3px;
+    }
+
+    .tool-desc {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .workspace {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      min-height: 180px;
+      scroll-margin-top: 16px;
+    }
+
+    .workspace h2 {
+      font-size: 1.2rem;
+      margin-bottom: 12px;
+      color: #93c5fd;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      margin-top: 10px;
+    }
+
+    input[type="text"],
+    input[type="url"],
+    input[type="number"],
+    textarea,
+    select {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .result-box {
+      margin-top: 14px;
+      background: #0f172a;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      word-break: break-all;
+      font-size: 0.92rem;
+    }
+
+    .qr-wrap {
+      display: inline-block;
+      background: #ffffff;
+      padding: 14px;
+      border-radius: 12px;
+      margin-top: 14px;
+    }
+
+    .note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    @keyframes toastMorphIn {
+      0% {
+        opacity: 0;
+        transform: translateX(-50%) scale(0.75) translateY(20px);
+        border-radius: 10px;
+        filter: blur(5px);
+      }
+      55% {
+        opacity: 1;
+        transform: translateX(-50%) scale(1.04) translateY(-2px);
+        border-radius: 26px;
+        filter: blur(0px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(-50%) scale(1) translateY(0);
+        border-radius: 999px;
+        filter: blur(0px);
+      }
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid var(--primary);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      display: none;
+      z-index: 999;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show-morph {
+      display: block;
+      animation: toastMorphIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    video, canvas {
+      max-width: 100%;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <img src="1798177575562.png" alt="Tools icon" class="site-icon" onerror="this.style.display='none'" />
+      <h1>Tools v3 — Bộ Tiện Ích Web</h1>
+      <p>Sẵn sàng đăng lên GitHub Pages (HTTPS) &amp; hỗ trợ xin quyền từng mục trên Safari/iOS</p>
+    </header>
+
+    <div id="proto-warning" class="warn-box">
+      ⚠️ Bạn đang mở file trực tiếp từ máy (<code>file://</code>). Trình duyệt iOS sẽ <strong>không hiện bảng hỏi quyền</strong> GPS/Camera/Clipboard. Hãy tải file này lên <strong>GitHub Pages (HTTPS)</strong> rồi mở bằng Safari để máy bật thông báo xin quyền.
+    </div>
+
+    <!-- Thanh xin quyền tách riêng -->
+    <section class="perm-bar">
+      <div class="perm-status">
+        <span class="badge" id="badge-geo">📍 Vị trí: Chưa cấp</span>
+        <span class="badge" id="badge-cam">📷 Camera: Chưa cấp</span>
+        <span class="badge" id="badge-notif">🔔 Thông báo: Chưa cấp</span>
+        <span class="badge" id="badge-clip">📋 Clipboard: Chưa cấp</span>
+      </div>
+      <div class="row" style="margin-top:2px;">
+        <button type="button" class="btn" id="btn-geo">Xin quyền Vị trí (GPS)</button>
+        <button type="button" class="btn" id="btn-cam">Xin quyền Camera</button>
+        <button type="button" class="btn secondary" id="btn-notif">Xin quyền Thông báo</button>
+        <button type="button" class="btn secondary" id="btn-clip">Xin quyền Clipboard</button>
+      </div>
+      <p class="note">* Trên iPhone (Safari), hãy bấm <strong>từng nút một</strong> để hệ thống bật hộp thoại "Cho phép".</p>
+    </section>
+
+    <!-- Lưới công cụ -->
+    <div class="grid" id="tool-grid"></div>
+
+    <!-- Khu vực làm việc -->
+    <section class="workspace" id="workspace">
+      <h2>Chọn một công cụ phía trên để bắt đầu</h2>
+      <p class="note">Khi bạn chạm vào một thẻ công cụ, khung này sẽ tự cuộn xuống và mở giao diện thao tác ngay.</p>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const TOOLS = [
+      { id: "ipv4", icon: "🌐", title: "Lấy địa chỉ IPv4", desc: "Xem địa chỉ IPv4 công cộng" },
+      { id: "ipv6", icon: "📡", title: "Lấy địa chỉ IPv6", desc: "Xem địa chỉ IPv6 công cộng" },
+      { id: "qr_wifi", icon: "📶", title: "Mã QR WiFi", desc: "Tạo QR tự động kết nối Wi-Fi" },
+      { id: "location", icon: "📍", title: "Địa chỉ / Vị trí hiện tại", desc: "Lấy tọa độ GPS hiện tại" },
+      { id: "qr_web", icon: "🔗", title: "Tạo QR Web", desc: "Chuyển URL thành mã QR" },
+      { id: "b64_link", icon: "🧬", title: "Tạo link Base64", desc: "Mã hóa URL sang Base64" },
+      { id: "speedtest", icon: "⚡", title: "Đo tốc độ mạng", desc: "Fast.com / Speedtest.net" },
+      { id: "qr_addr", icon: "🏠", title: "Tạo địa chỉ nhà QR", desc: "Nhập địa chỉ → mã QR" },
+      { id: "directions", icon: "🧭", title: "Tạo đường đi bằng app", desc: "Apple Maps / Google Maps" },
+      { id: "qr_ip", icon: "🔢", title: "Tạo IP bằng mã QR", desc: "Lấy IPv4/IPv6 → mã QR" },
+      { id: "qr_map", icon: "🗺️", title: "QR Map", desc: "QR từ địa chỉ nhập hoặc GPS" },
+      { id: "qr_text", icon: "📝", title: "QR Văn Bản", desc: "Chuyển văn bản thành QR" },
+      { id: "file_b64", icon: "📁", title: "Đổi file sang Base64", desc: "File ≤ 100MB → Base64" },
+      { id: "b64_decode", icon: "🔓", title: "Giải mã Base64", desc: "Base64 → văn bản gốc" },
+      { id: "qr_read", icon: "🖼️", title: "Đọc mã QR từ ảnh", desc: "Chọn ảnh có sẵn để quét" },
+      { id: "b64_text", icon: "🔐", title: "Chuyển văn bản sang Base64", desc: "Văn bản thường → mã hóa Base64" }
+    ];
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("show-morph");
+      void el.offsetWidth;
+      el.classList.add("show-morph");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        el.classList.remove("show-morph");
+        el.style.display = "none";
+      }, 2800);
+    }
+
+    function setBadge(id, text, state) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = text;
+      el.className = "badge" + (state ? " " + state : "");
+    }
+
+    // Kiểm tra HTTPS / quyền ban đầu
+    (function initCheck() {
+      const isSecure = location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+      if (!isSecure) {
+        document.getElementById("proto-warning").style.display = "block";
+      }
+      if (navigator.permissions && navigator.permissions.query) {
+        navigator.permissions.query({ name: "geolocation" }).then(p => {
+          if (p.state === "granted") setBadge("badge-geo", "📍 Vị trí: Đã cấp", "ok");
+          else if (p.state === "denied") setBadge("badge-geo", "📍 Vị trí: Bị chặn", "deny");
+        }).catch(() => {});
+        navigator.permissions.query({ name: "camera" }).then(p => {
+          if (p.state === "granted") setBadge("badge-cam", "📷 Camera: Đã cấp", "ok");
+          else if (p.state === "denied") setBadge("badge-cam", "📷 Camera: Bị chặn", "deny");
+        }).catch(() => {});
+      }
+      if ("Notification" in window) {
+        if (Notification.permission === "granted") setBadge("badge-notif", "🔔 Thông báo: Đã cấp", "ok");
+        else if (Notification.permission === "denied") setBadge("badge-notif", "🔔 Thông báo: Bị chặn", "deny");
+      }
+    })();
+
+    // Gắn sự kiện cho 4 nút xin quyền
+    document.getElementById("btn-geo").addEventListener("click", () => {
+      if (!("geolocation" in navigator)) {
+        setBadge("badge-geo", "📍 Vị trí: Không hỗ trợ", "deny");
+        return showToast("Trình duyệt không hỗ trợ GPS.");
+      }
+      navigator.geolocation.getCurrentPosition(
+        () => {
+          setBadge("badge-geo", "📍 Vị trí: Đã cấp", "ok");
+          showToast("Đã cấp quyền Vị trí (GPS)!");
+        },
+        err => {
+          setBadge("badge-geo", "📍 Vị trí: Từ chối/Bị chặn", "deny");
+          showToast("Chưa cấp được GPS: " + err.message);
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    });
+
+    document.getElementById("btn-cam").addEventListener("click", async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setBadge("badge-cam", "📷 Camera: Cần HTTPS", "deny");
+        return showToast("Camera yêu cầu mở qua HTTPS (GitHub Pages).");
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        stream.getTracks().forEach(track => track.stop());
+        setBadge("badge-cam", "📷 Camera: Đã cấp", "ok");
+        showToast("Đã cấp quyền Camera!");
+      } catch (e) {
+        setBadge("badge-cam", "📷 Camera: Từ chối/Bị chặn", "deny");
+        showToast("Chưa cấp được Camera: " + e.name);
+      }
+    });
+
+    document.getElementById("btn-notif").addEventListener("click", async () => {
+      if (!("Notification" in window)) {
+        setBadge("badge-notif", "🔔 Thông báo: Không hỗ trợ", "deny");
+        return showToast("Thiết bị/trình duyệt không hỗ trợ Thông báo web.");
+      }
+      try {
+        const p = await Notification.requestPermission();
+        if (p === "granted") {
+          setBadge("badge-notif", "🔔 Thông báo: Đã cấp", "ok");
+          showToast("Đã cấp quyền Thông báo!");
+        } else {
+          setBadge("badge-notif", "🔔 Thông báo: Từ chối", "deny");
+          showToast("Bạn đã từ chối quyền Thông báo.");
+        }
+      } catch {
+        setBadge("badge-notif", "🔔 Thông báo: Lỗi", "deny");
+      }
+    });
+
+    document.getElementById("btn-clip").addEventListener("click", async () => {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) {
+        setBadge("badge-clip", "📋 Clipboard: Cần HTTPS", "deny");
+        return showToast("Clipboard yêu cầu mở qua HTTPS.");
+      }
+      try {
+        await navigator.clipboard.writeText("Tools v3 ready");
+        setBadge("badge-clip", "📋 Clipboard: Đã cấp", "ok");
+        showToast("Clipboard đã sẵn sàng!");
+      } catch {
+        setBadge("badge-clip", "📋 Clipboard: Từ chối", "deny");
+        showToast("Không thể ghi vào Clipboard.");
+      }
+    });
+
+    async function copyText(text) {
+      if (!text) return showToast("Không có nội dung để sao chép.");
+      try {
+        await navigator.clipboard.writeText(text);
+        setBadge("badge-clip", "📋 Clipboard: Đã cấp", "ok");
+        showToast("Đã sao chép vào Clipboard!");
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("Đã sao chép!");
+      }
+    }
+
+    function renderQR(containerId, text) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      box.innerHTML = "";
+      if (!text) return showToast("Vui lòng nhập nội dung trước!");
+      if (typeof QRCode === "undefined") {
+        box.innerHTML = "<div class='result-box'>Không tải được thư viện QRCode (cần kết nối Internet).</div>";
+        return;
+      }
+      const wrap = document.createElement("div");
+      wrap.className = "qr-wrap morph-enter";
+      box.appendChild(wrap);
+      new QRCode(wrap, { text, width: 220, height: 220 });
+    }
+
+    async function fetchIP(version) {
+      const url = version === "v4"
+        ? "https://api.ipify.org?format=json"
+        : "https://api64.ipify.org?format=json";
+      const res = await fetch(url);
+      const data = await res.json();
+      return data.ip;
+    }
+
+    function getCurrentGPS() {
+      return new Promise((resolve, reject) => {
+        if (!("geolocation" in navigator)) return reject("Trình duyệt không hỗ trợ GPS.");
+        navigator.geolocation.getCurrentPosition(
+          pos => {
+            setBadge("badge-geo", "📍 Vị trí: Đã cấp", "ok");
+            resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+          },
+          err => {
+            setBadge("badge-geo", "📍 Vị trí: Từ chối", "deny");
+            reject("Chưa cấp quyền vị trí hoặc không lấy được GPS (" + err.message + ")");
+          },
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      });
+    }
+
+    // Vẽ lưới thẻ
+    const grid = document.getElementById("tool-grid");
+    TOOLS.forEach(t => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tool-card";
+      btn.id = "card-" + t.id;
+      btn.innerHTML = `<span class="tool-icon">${t.icon}</span><div class="tool-title">${t.title}</div><div class="tool-desc">${t.desc}</div>`;
+      btn.addEventListener("click", () => openTool(t.id));
+      grid.appendChild(btn);
+    });
+
+    function openTool(id) {
+      document.querySelectorAll(".tool-card").forEach(c => c.classList.remove("active"));
+      const card = document.getElementById("card-" + id);
+      if (card) card.classList.add("active");
+      const ws = document.getElementById("workspace");
+
+      switch (id) {
+        case "ipv4":
+          ws.innerHTML = `
+            <h2>🌐 Lấy địa chỉ IP Loại IPv4</h2>
+            <button type="button" class="btn" onclick="runIP('v4', 'ip-res')">Lấy IPv4 hiện tại</button>
+            <div class="result-box" id="ip-res">Chưa có dữ liệu.</div>
+          `;
+          break;
+        case "ipv6":
+          ws.innerHTML = `
+            <h2>📡 Lấy địa chỉ IP Loại IPv6</h2>
+            <button type="button" class="btn" onclick="runIP('v6', 'ip6-res')">Lấy IPv6 hiện tại</button>
+            <div class="result-box" id="ip6-res">Chưa có dữ liệu.</div>
+          `;
+          break;
+        case "qr_wifi":
+          ws.innerHTML = `
+            <h2>📶 Tạo mã QR Wi-Fi</h2>
+            <label>Tên mạng Wi-Fi (SSID)</label>
+            <input type="text" id="wifi-ssid" placeholder="Nhập tên Wi-Fi..." />
+            <label>Mật khẩu Wi-Fi</label>
+            <input type="text" id="wifi-pass" placeholder="Nhập mật khẩu..." />
+            <label>Loại bảo mật</label>
+            <select id="wifi-type">
+              <option value="WPA">WPA / WPA2 / WPA3</option>
+              <option value="WEP">WEP</option>
+              <option value="nopass">Không mật khẩu</option>
+            </select>
+            <div class="row"><button type="button" class="btn" onclick="runWifiQR()">Tạo mã QR</button></div>
+            <div id="wifi-qr-out"></div>
+          `;
+          break;
+        case "location":
+          ws.innerHTML = `
+            <h2>📍 Địa chỉ / Vị trí hiện tại</h2>
+            <button type="button" class="btn" onclick="runLocation()">Lấy tọa độ GPS hiện tại</button>
+            <div class="result-box" id="loc-res">Bấm nút để yêu cầu quyền vị trí.</div>
+          `;
+          break;
+        case "qr_web":
+          ws.innerHTML = `
+            <h2>🔗 Tạo QR Web</h2>
+            <label>Nhập URL</label>
+            <input type="url" id="web-url" placeholder="https://example.com" />
+            <div class="row"><button type="button" class="btn" onclick="renderQR('web-qr-out', document.getElementById('web-url').value.trim())">Tạo mã QR</button></div>
+            <div id="web-qr-out"></div>
+          `;
+          break;
+        case "b64_link":
+          ws.innerHTML = `
+            <h2>🧬 Tạo link Base64</h2>
+            <label>Nhập URL hoặc văn bản</label>
+            <input type="text" id="b64-in" placeholder="https://..." />
+            <div class="row">
+              <button type="button" class="btn" onclick="runB64Encode()">Mã hóa Base64</button>
+              <button type="button" class="btn secondary" onclick="copyText(document.getElementById('b64-out').textContent)">Sao chép</button>
+            </div>
+            <div class="result-box" id="b64-out">Kết quả sẽ hiện ở đây.</div>
+          `;
+          break;
+        case "speedtest":
+          ws.innerHTML = `
+            <h2>⚡ Đo tốc độ mạng</h2>
+            <p class="note">Chọn dịch vụ để mở trang kiểm tra tốc độ mạng:</p>
+            <div class="row">
+              <a class="btn" href="https://fast.com" target="_blank" rel="noopener">Mở Fast.com</a>
+              <a class="btn secondary" href="https://speedtest.net" target="_blank" rel="noopener">Mở Speedtest.net</a>
+            </div>
+          `;
+          break;
+        case "qr_addr":
+          ws.innerHTML = `
+            <h2>🏠 Tạo địa chỉ nhà QR</h2>
+            <label>Hãy nhập địa chỉ</label>
+            <input type="text" id="addr-in" placeholder="Số nhà, đường, phường/xã..." />
+            <div class="row"><button type="button" class="btn" onclick="renderQR('addr-qr-out', document.getElementById('addr-in').value.trim())">Tạo mã QR</button></div>
+            <div id="addr-qr-out"></div>
+          `;
+          break;
+        case "directions":
+          ws.innerHTML = `
+            <h2>🧭 Tạo đường đi bằng app</h2>
+            <label>Nhập địa chỉ muốn đến</label>
+            <input type="text" id="dir-dest" placeholder="Ví dụ: Bến Thành, Quận 1, TP.HCM" />
+            <div class="row">
+              <button type="button" class="btn" onclick="openMaps('apple')">Mở Apple Maps</button>
+              <button type="button" class="btn success" onclick="openMaps('google')">Mở Google Maps</button>
+            </div>
+          `;
+          break;
+        case "qr_ip":
+          ws.innerHTML = `
+            <h2>🔢 Tạo IP bằng mã QR</h2>
+            <div class="row">
+              <button type="button" class="btn" onclick="runIPQR('v4')">QR IPv4</button>
+              <button type="button" class="btn secondary" onclick="runIPQR('v6')">QR IPv6</button>
+            </div>
+            <div class="result-box" id="ipqr-text">Chọn loại IP để tạo mã QR.</div>
+            <div id="ipqr-out"></div>
+          `;
+          break;
+        case "qr_map":
+          ws.innerHTML = `
+            <h2>🗺️ QR Map</h2>
+            <label>Cách 1: Nhập địa chỉ thủ công</label>
+            <input type="text" id="qrmap-in" placeholder="Nhập địa chỉ..." />
+            <div class="row">
+              <button type="button" class="btn" onclick="renderQR('qrmap-out', 'https://maps.google.com/?q=' + encodeURIComponent(document.getElementById('qrmap-in').value.trim()))">Tạo QR từ địa chỉ</button>
+              <button type="button" class="btn success" onclick="runQRMapGPS()">Tạo QR từ vị trí hiện tại</button>
+            </div>
+            <div class="result-box" id="qrmap-text">Chưa có tọa độ.</div>
+            <div id="qrmap-out"></div>
+          `;
+          break;
+        case "qr_text":
+          ws.innerHTML = `
+            <h2>📝 QR Văn Bản</h2>
+            <label>Hãy ghi gì đó...</label>
+            <textarea id="qrtext-in" placeholder="Nhập nội dung bất kỳ..."></textarea>
+            <div class="row"><button type="button" class="btn" onclick="renderQR('qrtext-out', document.getElementById('qrtext-in').value)">Tạo mã QR</button></div>
+            <div id="qrtext-out"></div>
+          `;
+          break;
+        case "file_b64":
+          ws.innerHTML = `
+            <h2>📁 Đổi file thành mã hóa Base64 (≤ 100MB)</h2>
+            <input type="file" id="file-in" />
+            <div class="row">
+              <button type="button" class="btn" onclick="runFileToB64()">Chuyển sang Base64</button>
+              <button type="button" class="btn secondary" onclick="copyText(document.getElementById('file-b64-out').value)">Sao chép</button>
+            </div>
+            <label>Kết quả Base64</label>
+            <textarea id="file-b64-out" readonly placeholder="Chọn file rồi bấm chuyển đổi..."></textarea>
+          `;
+          break;
+        case "b64_decode":
+          ws.innerHTML = `
+            <h2>🔓 Giải mã Base64 thành văn bản</h2>
+            <label>Dán chuỗi Base64</label>
+            <textarea id="b64-dec-in" placeholder="Dán chuỗi Base64 tại đây..."></textarea>
+            <div class="row">
+              <button type="button" class="btn" onclick="runB64Decode()">Giải mã</button>
+              <button type="button" class="btn secondary" onclick="copyText(document.getElementById('b64-dec-out').textContent)">Sao chép</button>
+            </div>
+            <div class="result-box" id="b64-dec-out">Kết quả sẽ hiện ở đây.</div>
+          `;
+          break;
+        case "qr_read":
+          ws.innerHTML = `
+            <h2>🖼️ Đọc mã QR từ ảnh có sẵn</h2>
+            <input type="file" id="qr-img-in" accept="image/*" onchange="runReadQRImage(this)" />
+            <canvas id="qr-canvas" style="display:none;"></canvas>
+            <div class="row">
+              <button type="button" class="btn secondary" onclick="copyText(document.getElementById('qr-read-out').textContent)">Sao chép kết quả</button>
+            </div>
+            <div class="result-box" id="qr-read-out">Chọn một ảnh chứa mã QR để đọc.</div>
+          `;
+          break;
+        case "b64_text":
+          ws.innerHTML = `
+            <h2>🔐 Chuyển văn bản sang Base64</h2>
+            <label>Nhập văn bản cần mã hóa</label>
+            <textarea id="b64-text-in" placeholder="Nhập đoạn văn bản tiếng Việt hoặc ký tự bất kỳ..."></textarea>
+            <div class="row">
+              <button type="button" class="btn" onclick="runTextToB64()">Mã hóa sang Base64</button>
+              <button type="button" class="btn secondary" onclick="copyText(document.getElementById('b64-text-out').value)">Sao chép</button>
+              <button type="button" class="btn secondary" onclick="document.getElementById('b64-text-in').value='';document.getElementById('b64-text-out').value='';">Xóa</button>
+            </div>
+            <label>Kết quả Base64</label>
+            <textarea id="b64-text-out" readonly placeholder="Chuỗi Base64 sẽ hiện ở đây..."></textarea>
+          `;
+          break;
+      }
+
+      ws.classList.remove("morph-enter");
+      void ws.offsetWidth;
+      ws.classList.add("morph-enter");
+
+      ws.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    async function runIP(ver, targetId) {
+      const box = document.getElementById(targetId);
+      box.textContent = "Đang lấy địa chỉ IP...";
+      try {
+        const ip = await fetchIP(ver);
+        box.innerHTML = `IP (${ver.toUpperCase()}): <strong>${ip}</strong> <button type="button" class="btn secondary" style="margin-left:8px;padding:4px 10px" onclick="copyText('${ip}')">Sao chép</button>`;
+      } catch {
+        box.textContent = "Không lấy được IP (kiểm tra kết nối mạng).";
+      }
+    }
+
+    function runWifiQR() {
+      const ssid = document.getElementById("wifi-ssid").value.trim();
+      const pass = document.getElementById("wifi-pass").value;
+      const type = document.getElementById("wifi-type").value;
+      if (!ssid) return showToast("Vui lòng nhập tên Wi-Fi!");
+      const payload = `WIFI:S:${ssid};T:${type};P:${type === "nopass" ? "" : pass};;`;
+      renderQR("wifi-qr-out", payload);
+    }
+
+    async function runLocation() {
+      const box = document.getElementById("loc-res");
+      box.textContent = "Đang lấy vị trí GPS...";
+      try {
+        const { lat, lng } = await getCurrentGPS();
+        const url = `https://maps.google.com/?q=${lat},${lng}`;
+        box.innerHTML = `Vĩ độ: <strong>${lat.toFixed(6)}</strong> | Kinh độ: <strong>${lng.toFixed(6)}</strong><br><a href="${url}" target="_blank" rel="noopener" style="color:#60a5fa">${url}</a>`;
+      } catch (e) {
+        box.textContent = e;
+      }
+    }
+
+    function runB64Encode() {
+      const val = document.getElementById("b64-in").value;
+      try {
+        const encoded = btoa(unescape(encodeURIComponent(val)));
+        document.getElementById("b64-out").textContent = encoded;
+      } catch {
+        document.getElementById("b64-out").textContent = "Lỗi khi mã hóa.";
+      }
+    }
+
+    function runB64Decode() {
+      const val = document.getElementById("b64-dec-in").value.trim();
+      try {
+        const decoded = decodeURIComponent(escape(atob(val)));
+        document.getElementById("b64-dec-out").textContent = decoded;
+      } catch {
+        document.getElementById("b64-dec-out").textContent = "Chuỗi Base64 không hợp lệ!";
+      }
+    }
+
+    function openMaps(app) {
+      const dest = document.getElementById("dir-dest").value.trim();
+      if (!dest) return showToast("Vui lòng nhập địa chỉ muốn đến!");
+      const q = encodeURIComponent(dest);
+      const url = app === "apple"
+        ? `https://maps.apple.com/?daddr=${q}`
+        : `https://www.google.com/maps/dir/?api=1&destination=${q}`;
+      window.open(url, "_blank");
+    }
+
+    async function runIPQR(ver) {
+      const box = document.getElementById("ipqr-text");
+      box.textContent = "Đang lấy địa chỉ IP...";
+      try {
+        const ip = await fetchIP(ver);
+        box.textContent = `IP ${ver.toUpperCase()}: ${ip}`;
+        renderQR("ipqr-out", ip);
+      } catch {
+        box.textContent = "Không lấy được IP.";
+      }
+    }
+
+    async function runQRMapGPS() {
+      const box = document.getElementById("qrmap-text");
+      box.textContent = "Đang lấy tọa độ GPS...";
+      try {
+        const { lat, lng } = await getCurrentGPS();
+        const url = `https://maps.google.com/?q=${lat},${lng}`;
+        box.textContent = url;
+        renderQR("qrmap-out", url);
+      } catch (e) {
+        box.textContent = e;
+      }
+    }
+
+    function runFileToB64() {
+      const input = document.getElementById("file-in");
+      const out = document.getElementById("file-b64-out");
+      if (!input.files || !input.files[0]) return showToast("Vui lòng chọn file!");
+      const file = input.files[0];
+      if (file.size > 100 * 1024 * 1024) return showToast("File vượt quá 100MB!");
+      out.value = "Đang chuyển đổi...";
+      const reader = new FileReader();
+      reader.onload = () => { out.value = reader.result; };
+      reader.onerror = () => { out.value = "Không đọc được file."; };
+      reader.readAsDataURL(file);
+    }
+
+    function runReadQRImage(input) {
+      const out = document.getElementById("qr-read-out");
+      if (!input.files || !input.files[0]) return;
+      if (typeof jsQR === "undefined") {
+        out.textContent = "Không tải được thư viện jsQR (cần kết nối Internet).";
+        return;
+      }
+      const img = new Image();
+      const url = URL.createObjectURL(input.files[0]);
+      img.onload = () => {
+        const canvas = document.getElementById("qr-canvas");
+        const ctx = canvas.getContext("2d");
+        canvas.width = img.width;
+        canvas.height = img.height;
+        ctx.drawImage(img, 0, 0);
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const code = jsQR(imageData.data, imageData.width, imageData.height);
+        out.textContent = code ? code.data : "Không tìm thấy mã QR trong ảnh này.";
+        URL.revokeObjectURL(url);
+      };
+      img.src = url;
+    }
+
+    function runTextToB64() {
+      const val = document.getElementById("b64-text-in").value;
+      const out = document.getElementById("b64-text-out");
+      if (!val) {
+        out.value = "";
+        return showToast("Vui lòng nhập văn bản trước!");
+      }
+      try {
+        const bytes = new TextEncoder().encode(val);
+        let binary = "";
+        bytes.forEach(b => binary += String.fromCharCode(b));
+        out.value = btoa(binary);
+        showToast("Đã mã hóa văn bản sang Base64!");
+      } catch {
+        out.value = "";
+        showToast("Lỗi khi mã hóa văn bản!");
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,73 +1,80 @@
-# 🧰 Tools v3 — Bộ Tiện Ích Web Đa Năng
+# 🧰 Tools v3.13 — Bộ Tiện Ích Web Đa Năng
 
-Bộ gồm **24 công cụ tiện ích chạy trực tiếp trên trình duyệt**, không cần cài đặt ứng dụng, tối ưu cho cả điện thoại (Safari/Chrome) và máy tính.
-
-🔗 **Dùng trực tiếp tại đây:** [https://yobro2942.github.io/Cong-Cu-Da-Dang/](https://yobro2942.github.io/Cong-Cu-Da-Dang/)
+Bộ công cụ web **tất-cả-trong-một** gồm **30 tiện ích** chạy trực tiếp trên trình duyệt (100% phía client, không gửi dữ liệu lên máy chủ riêng). Phù hợp triển khai nhanh trên **GitHub Pages (HTTPS)** để dùng mượt trên cả điện thoại và máy tính.
 
 ---
 
-## ✨ Điểm nổi bật
+## ✨ Tính năng nổi bật
 
-- **Hoạt động ngay trên trình duyệt:** Nhanh, gọn, không cần đăng nhập hay cài app.
-- **Đồng hồ thời gian thực:** Tự động cập nhật theo múi giờ thiết bị hoặc tọa độ GPS.
-- **Tùy chỉnh giao diện (`⚙️ Cài đặt web`):**
-  - Đặt hình nền tùy chỉnh bằng link URL hoặc ảnh từ máy (**≤ 20 MB**), hỗ trợ tỉ lệ `Tự động`, `9:16`, `16:9`, chỉnh độ mờ nền và lớp phủ tối.
-  - Tự cân bằng màu chữ theo độ sáng hình nền.
-  - Chỉnh tốc độ hiệu ứng **Morph** (`0.1s – 2.0s`), âm lượng tiếng bíp quét QR (`0% – 100%`), bật/tắt GPS và thông báo Toast.
-- **Quản lý quyền rõ ràng:** 4 nút xin quyền riêng biệt cho **Vị trí (GPS)**, **Camera**, **Thông báo**, và **Clipboard**.
+- **Giao diện hiện đại:** Chế độ tối (Dark Mode), popup kính mờ, hiệu ứng chuyển động **Morph** tùy chỉnh (`0.1s – 2.0s`).
+- **Cá nhân hóa sâu:** Tùy chỉnh hình nền (link ảnh hoặc tải ảnh từ máy ≤ 20MB lưu bằng `IndexedDB`), tỉ lệ `9:16` / `16:9` / tự động, độ mờ & độ phủ tối, tự động cân bằng màu chữ theo độ sáng nền.
+- **Đồng hồ theo vị trí:** Tự động cập nhật múi giờ thiết bị và tọa độ GPS.
+- **Quản lý quyền tách biệt:** Có nút xin quyền riêng cho Vị trí (GPS), Camera, Thông báo, Clipboard, Bluetooth (BLE), Serial/USB và NFC.
+- **Bảo mật & riêng tư:** Mọi thao tác xử lý ảnh, OCR, PDF, Base64 và chuyển đổi âm thanh đều chạy trực tiếp trên thiết bị của bạn.
 
 ---
 
-## 🛠️ Danh sách 24 công cụ
+## 🛠️ Danh sách 30 công cụ
 
-### 📷 Mã QR & Camera
-1. **Mở & Quét mã QR** — Quét trực tiếp bằng camera, hỗ trợ chọn ống kính, Zoom, Flash, tiếng bíp và lưu lịch sử 5 lần quét gần nhất.
-2. **Đọc mã QR từ ảnh** — Chọn ảnh có sẵn trên máy để giải mã QR.
-3. **Mã QR WiFi** — Tạo QR tự động kết nối Wi-Fi (WPA/WPA2/WPA3, WEP, không mật khẩu).
-4. **Tạo QR Web** — Chuyển URL thành mã QR và tải về dạng PNG.
-5. **Tạo địa chỉ nhà QR** — Nhập địa chỉ → xuất mã QR.
-6. **Tạo IP bằng mã QR** — Lấy nhanh IPv4/IPv6 → tạo mã QR.
-7. **QR Map** — Tạo QR bản đồ từ địa chỉ nhập hoặc vị trí GPS hiện tại.
-8. **QR Văn Bản** — Chuyển văn bản bất kỳ (hỗ trợ tiếng Việt có dấu) thành mã QR.
+### 📷 Camera, QR & OCR
+1. **Mở & Quét mã QR:** Quét trực tiếp bằng camera, hỗ trợ chọn ống kính (ưu tiên camera chính), Zoom, bật đèn Flash, tiếng bíp tùy chỉnh âm lượng & lưu lịch sử 5 mã gần nhất.
+2. **Đọc mã QR từ ảnh:** Chọn ảnh có sẵn để giải mã QR.
+3. **Tạo QR Web:** Chuyển URL thành mã QR và tải về PNG.
+4. **Mã QR Wi-Fi:** Tạo QR tự động kết nối Wi-Fi (WPA/WEP/không mật khẩu).
+5. **Tạo địa chỉ nhà QR:** Chuyển địa chỉ thành mã QR.
+6. **Tạo IP bằng mã QR:** Lấy IPv4 / IPv6 công cộng và xuất mã QR.
+7. **QR Map:** Tạo QR từ địa chỉ nhập tay hoặc tọa độ GPS hiện tại.
+8. **QR Văn Bản:** Chuyển văn bản tiếng Việt (UTF-8) thành mã QR.
+9. **Trích xuất chữ từ ảnh (OCR):** Chọn tệp hoặc chụp ảnh trực tiếp → nhận diện chữ (Tiếng Việt / Tiếng Anh) bằng `Tesseract.js`.
+10. **Kính lúp / Camera rời:** Soi webcam rời hoặc camera nội soi USB/OTG, zoom số, lật ngang/dọc và chụp ảnh nhanh.
 
-### 🌐 Mạng & Vị trí
-9. **Lấy địa chỉ IPv4** — Xem và sao chép IPv4 công cộng.
-10. **Lấy địa chỉ IPv6** — Xem và sao chép IPv6 công cộng.
-11. **Địa chỉ / Vị trí hiện tại** — Lấy tọa độ GPS kèm link mở Google Maps.
-12. **Tạo đường đi bằng app** — Mở chỉ đường nhanh bằng Apple Maps hoặc Google Maps.
-13. **Đo tốc độ mạng** — Liên kết nhanh tới Fast.com và Speedtest.net.
+### 🌐 Mạng, Vị trí & Mã hóa
+11. **Lấy địa chỉ IPv4:** Xem IPv4 công cộng nhanh chóng.
+12. **Lấy địa chỉ IPv6:** Xem IPv6 công cộng.
+13. **Địa chỉ / Vị trí hiện tại:** Lấy tọa độ GPS & mở nhanh trên Google Maps.
+14. **Tạo đường đi bằng app:** Mở chỉ đường nhanh qua Apple Maps / Google Maps.
+15. **Đo tốc độ mạng:** Liên kết nhanh tới `Fast.com` và `Speedtest.net`.
+16. **Tạo link Base64:** Mã hóa URL sang Base64.
+17. **Chuyển văn bản sang Base64:** Hỗ trợ đầy đủ tiếng Việt UTF-8.
+18. **Giải mã Base64:** Chuyển chuỗi Base64 về văn bản gốc.
+19. **Đổi file sang Base64:** Chuyển tệp (≤ 100MB) thành chuỗi Data URL Base64.
+20. **Kiểm tra & Gợi ý mật khẩu:** Đo độ mạnh mật khẩu theo thang điểm 100 & gợi ý mật khẩu mạnh theo từ khóa.
 
-### 🔐 Văn bản & Base64
-14. **Chuyển văn bản sang Base64** — Mã hóa văn bản thường (hỗ trợ tiếng Việt) sang Base64.
-15. **Tạo link Base64** — Mã hóa nhanh URL hoặc chuỗi ký tự sang Base64.
-16. **Giải mã Base64** — Chuyển chuỗi Base64 về văn bản gốc.
-17. **Soát lỗi & Dịch Hán Việt** — Tự động soát lỗi chính tả, bắt từ gõ dư ký tự/sai âm tiết tiếng Việt, dịch từ Hán Việt sang thuần Việt và xuất file `.txt`.
+### 🖼️ Tệp, Hình ảnh & Âm thanh
+21. **Trình nén ảnh:** Giảm dung lượng ảnh JPG / PNG / WebP, xem trước & so sánh dung lượng trước/sau.
+22. **Chuyển đổi định dạng tệp:** Chuyển ảnh `PNG ↔ JPG ↔ WebP` và tài liệu `TXT ↔ PDF`.
+23. **Đổi đuôi / Đổi tên tệp:** Giữ nguyên dữ liệu gốc, đổi tên và phần mở rộng (`.ext`).
+24. **Bộ chuyển đổi âm thanh (≤ 1GB):** Chuyển đổi file âm thanh (`MP3, WAV, M4A, OGG, FLAC, WebM...`) hoặc tách tiếng từ video (`MP4, MOV, WebM`) sang **WAV** hoặc **MP3** (`lamejs`, 128/192/320 kbps), tùy chỉnh tần số lấy mẫu, kênh `Mono/Stereo` và âm lượng `0–200%`.
+25. **Bộ chọn màu sắc (Color Picker):** Chọn màu trực quan (HEX / RGB / HSL) và chấm lấy màu trực tiếp từ ảnh tải lên.
+26. **Đổi đơn vị đa năng:** Độ dài, cân nặng, dung lượng dữ liệu, nhiệt độ và tốc độ.
 
-### 🖼️ Hình ảnh & Tệp tin
-18. **Trình nén ảnh** — Nén ảnh JPG / PNG / WebP và so sánh dung lượng trước/sau.
-19. **Trích xuất chữ từ ảnh (OCR)** — Chụp ảnh hoặc chọn ảnh có sẵn → nhận diện chữ (Tiếng Việt / Tiếng Anh) bằng Tesseract.js.
-20. **Chuyển đổi định dạng tệp** — Chuyển đổi ảnh `PNG ↔ JPG ↔ WebP` và tài liệu `TXT ↔ PDF`.
-21. **Đổi file sang Base64** — Chuyển tệp (≤ 100 MB) sang chuỗi Base64.
-22. **Đổi đuôi / Đổi tên tệp** — Giữ nguyên dữ liệu gốc bên trong, chỉ đổi tên và phần mở rộng (`.ext`).
-
-### 🛡️ Bảo mật & Tiện ích khác
-23. **Kiểm tra & Gợi ý mật khẩu** — Chấm điểm độ mạnh mật khẩu và gợi ý mật khẩu mạnh theo từ khóa.
-24. **Bộ chọn màu sắc (Color Picker)** — Xem mã `HEX`, `RGB`, `HSL` và chạm lấy màu trực tiếp từ ảnh.
-
----
-
-## 📱 Lưu ý khi sử dụng trên điện thoại
-
-- Hãy mở web qua **HTTPS** (link GitHub Pages ở trên) để Safari (iOS) và Chrome (Android) hiện hộp thoại xin quyền **Camera, GPS, Thông báo, Clipboard**.
-- Trên **iPhone (Safari)**, hãy bấm từng nút xin quyền một để hệ thống bật hộp thoại *Cho phép*.
-- Công cụ **Đổi đuôi / Đổi tên tệp** chỉ đổi tên và đuôi tệp, **không tự chuyển mã định dạng** bên trong. Nếu muốn đổi định dạng ảnh (`PNG/JPG/WebP`) hoặc văn bản (`TXT/PDF`), hãy dùng công cụ **Chuyển đổi định dạng tệp**.
+### 🔌 Phần cứng (Web API)
+27. **Đọc dữ liệu Serial (USB):** Kết nối Arduino / ESP32 / ESP8266 qua cáp USB/OTG (`Web Serial API`), gửi lệnh và lưu log `.txt`.
+28. **Quét thiết bị Bluetooth (BLE):** Dò tìm thiết bị Bluetooth năng lượng thấp, đọc tên, ID và mức pin (nếu hỗ trợ).
+29. **In nhiệt mini (BLE/QR):** Kết nối máy in nhiệt Bluetooth mini hỗ trợ ESC/POS để in ghi chú nhanh.
+30. **Đọc & Ghi thẻ NFC:** Quét và ghi link URL / văn bản lên thẻ NFC (`Web NFC API`).
 
 ---
 
-## 📝 Lịch sử cập nhật
+## 🚀 Cách triển khai & sử dụng
 
-- **v3.10:**
-  - Sửa lỗi cắt ngang từ tiếng Việt trong khung kết quả (`.result-box`).
-  - Nâng cấp bộ soát lỗi tiếng Việt ở công cụ **Soát lỗi & Dịch Hán Việt**: kiểm tra cấu trúc âm tiết tiếng Việt, tự động phát hiện và gợi ý sửa các từ gõ dư/lặp ký tự (ví dụ: `Nướca` → `Nước`, `đẹpp` → `đẹp`).
-- **v3.9:**
-  - Đầy đủ 24 công cụ tiện ích, thêm công cụ **Đổi đuôi / Đổi tên tệp** và **Soát lỗi & Dịch Hán Việt**.
+1. Tải file `index-v3_13.html` lên repository GitHub (có thể đổi tên thành `index.html`).
+2. Vào **Settings → Pages** trên GitHub và bật **GitHub Pages** để chạy trang qua giao thức **HTTPS**.
+3. Mở đường dẫn trên trình duyệt (Safari / Chrome) và cấp quyền tương ứng khi sử dụng các công cụ cần phần cứng.
+
+> **Lưu ý về quyền trình duyệt & phần cứng:**
+> - **HTTPS là bắt buộc** để trình duyệt hiện hộp thoại xin quyền GPS, Camera, Clipboard và Bluetooth.
+> - **Web Serial**, **Web Bluetooth** và **Web NFC** yêu cầu trình duyệt Chromium (Chrome trên PC hoặc Chrome Android có hỗ trợ phần cứng tương ứng).
+> - **Bộ chuyển đổi âm thanh** hỗ trợ chọn file tối đa **1 GB**, tuy nhiên với file lớn (>150MB) trên điện thoại có thể tốn RAM và thời gian giải mã.
+
+---
+
+## 📦 Thư viện sử dụng (CDN)
+
+- [QRCode.js](https://cdnjs.com/libraries/qrcodejs) — Tạo mã QR
+- [jsQR](https://github.com/cozmo/jsQR) — Quét mã QR từ camera & ảnh
+- [Tesseract.js](https://tesseract.projectnaptha.com/) — Nhận diện văn bản từ ảnh (OCR)
+- [jsPDF](https://github.com/parallax/jsPDF) — Xuất văn bản sang PDF
+- [PDF.js](https://mozilla.github.io/pdf.js/) — Trích xuất văn bản từ PDF
+- [lamejs](https://github.com/zhuker/lamejs) — Mã hóa âm thanh sang MP3
+- Google Fonts: `Roboto Mono` & `Space Mono`

@@ -1,4 +1,4 @@
-# 🧰 Tools v3.13 — Bộ Tiện Ích Web Đa Năng
+# 🧰 Tools v3.17 — Bộ Tiện Ích Web Đa Năng
 
 Bộ công cụ web **tất-cả-trong-một** gồm **30 tiện ích** chạy trực tiếp trên trình duyệt (100% phía client, không gửi dữ liệu lên máy chủ riêng). Phù hợp triển khai nhanh trên **GitHub Pages (HTTPS)** để dùng mượt trên cả điện thoại và máy tính.
 
@@ -7,10 +7,23 @@ Bộ công cụ web **tất-cả-trong-một** gồm **30 tiện ích** chạy t
 ## ✨ Tính năng nổi bật
 
 - **Giao diện hiện đại:** Chế độ tối (Dark Mode), popup kính mờ, hiệu ứng chuyển động **Morph** tùy chỉnh (`0.1s – 2.0s`).
+- **Tìm kiếm công cụ thông minh:** Thanh tìm kiếm nhanh gợi ý top 5 công cụ phù hợp nhất, hỗ trợ điều hướng bằng phím mũi tên/`Enter` và hiệu ứng **morph 0.7s** mượt mà cả khi mở lẫn khi đóng (`searchMorphIn` / `searchMorphOut`).
 - **Cá nhân hóa sâu:** Tùy chỉnh hình nền (link ảnh hoặc tải ảnh từ máy ≤ 20MB lưu bằng `IndexedDB`), tỉ lệ `9:16` / `16:9` / tự động, độ mờ & độ phủ tối, tự động cân bằng màu chữ theo độ sáng nền.
 - **Đồng hồ theo vị trí:** Tự động cập nhật múi giờ thiết bị và tọa độ GPS.
 - **Quản lý quyền tách biệt:** Có nút xin quyền riêng cho Vị trí (GPS), Camera, Thông báo, Clipboard, Bluetooth (BLE), Serial/USB và NFC.
 - **Bảo mật & riêng tư:** Mọi thao tác xử lý ảnh, OCR, PDF, Base64 và chuyển đổi âm thanh đều chạy trực tiếp trên thiết bị của bạn.
+
+---
+
+## 🆕 Cập nhật trong bản v3.17
+
+### ✨ Tính năng mới
+- **Hiệu ứng Morph 0.7s khi đóng gợi ý tìm kiếm (`searchMorphOut`):** Khung gợi ý thu nhỏ, trượt lên, bo tròn dần và làm mờ mượt mà (đồng bộ theo cấu hình `--morph-dur`, mặc định `0.7s`) khi ẩn đi.
+- **Quản lý ẩn/hiện đồng bộ (`hideSearchSuggestions` / `showSearchSuggestions`):** Áp dụng hiệu ứng đóng mượt cho cả 4 thao tác: xóa hết từ khóa, chạm/bấm ra ngoài khung tìm kiếm, nhấn `Esc` và chọn mở một công cụ.
+
+### 🐛 Lỗi đã khắc phục
+- **Khắc phục lỗi khung gợi ý biến mất đột ngột:** Loại bỏ việc gỡ class `.show` trực tiếp, thay bằng chuyển tiếp qua class `.hiding` có `pointer-events: none` trong lúc chạy animation.
+- **Xử lý xung đột khi gõ lại nhanh:** Bổ sung `clearTimeout(searchHideTimer)` để hủy bộ đếm ẩn nếu nhập lại từ khóa ngay khi khung gợi ý đang đóng, tránh giật khung hoặc mất nội dung vừa gõ.
 
 ---
 
@@ -52,13 +65,13 @@ Bộ công cụ web **tất-cả-trong-một** gồm **30 tiện ích** chạy t
 27. **Đọc dữ liệu Serial (USB):** Kết nối Arduino / ESP32 / ESP8266 qua cáp USB/OTG (`Web Serial API`), gửi lệnh và lưu log `.txt`.
 28. **Quét thiết bị Bluetooth (BLE):** Dò tìm thiết bị Bluetooth năng lượng thấp, đọc tên, ID và mức pin (nếu hỗ trợ).
 29. **In nhiệt mini (BLE/QR):** Kết nối máy in nhiệt Bluetooth mini hỗ trợ ESC/POS để in ghi chú nhanh.
-30. **Đọc & Ghi thẻ NFC:** Quét và ghi link URL / văn bản lên thẻ NFC (`Web NFC API`).
+30. **Đọc & Ghi thẻ NFC:** Quét, ghi link URL / văn bản và Format (xóa trắng) thẻ NFC (`Web NFC API`).
 
 ---
 
 ## 🚀 Cách triển khai & sử dụng
 
-1. Tải file `index-v3_13.html` lên repository GitHub (có thể đổi tên thành `index.html`).
+1. Tải file `index-v3_17.html` lên repository GitHub (có thể đổi tên thành `index.html`).
 2. Vào **Settings → Pages** trên GitHub và bật **GitHub Pages** để chạy trang qua giao thức **HTTPS**.
 3. Mở đường dẫn trên trình duyệt (Safari / Chrome) và cấp quyền tương ứng khi sử dụng các công cụ cần phần cứng.
 

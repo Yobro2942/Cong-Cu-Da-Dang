@@ -34,14 +34,14 @@ jobs:
           fi
           cp -f *.png www/ 2>/dev/null || true
 
-      - name: Khởi tạo Capacitor & tạo project Android
+      - name: Khởi tạo Capacitor & cài plugin gốc (Thông báo, NFC)
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/local-notifications @capgo/capacitor-nfc
           npx cap init "Tools v3" "com.yobro2942.tools" --web-dir www
           npx cap add android
 
-      - name: Thêm toàn bộ quyền (bao gồm OTG/USB) vào AndroidManifest.xml
+      - name: Thêm toàn bộ quyền (bao gồm OTG/USB & NFC) vào AndroidManifest.xml
         run: |
           python3 -c '
           p = "android/app/src/main/AndroidManifest.xml"

@@ -50,21 +50,23 @@ jobs:
           fi
 
       - name: Cấu hình USB OTG, device_filter.xml & toàn bộ quyền Android
+        shell: python
         run: |
-          mkdir -p android/app/src/main/res/xml
-          cat << 'EOF' > android/app/src/main/res/xml/device_filter.xml
-          <?xml version="1.0" encoding="utf-8"?>
+          import os
+          os.makedirs("android/app/src/main/res/xml", exist_ok=True)
+          with open("android/app/src/main/res/xml/device_filter.xml", "w") as f:
+              f.write('''<?xml version="1.0" encoding="utf-8"?>
           <resources>
               <usb-device class="14" subclass="1" protocol="0" />
               <usb-device class="14" subclass="2" protocol="0" />
               <usb-device class="239" subclass="2" protocol="1" />
           </resources>
-          EOF
+          ''')
 
-          python3 -c '
           p = "android/app/src/main/AndroidManifest.xml"
           with open(p, "r") as f:
               s = f.read()
+
           perms = """    <uses-feature android:name="android.hardware.usb.host" android:required="false" />
               <uses-feature android:name="android.hardware.camera" android:required="false" />
               <uses-feature android:name="android.hardware.nfc" android:required="false" />
@@ -81,4 +83,37 @@ jobs:
               <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
               <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
               <uses-permission android:name="android.permission.VIBRATE" />
-              <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE
+              <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+              <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+              <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+              <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+              <application"""
+          s = s.replace("<application", perms, 1)
+
+          usb_intent = """            <intent-filter>
+                          <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />
+                      </intent-filter>
+                      <meta-data
+                          android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"
+                          android:resource="@xml/device_filter" />
+                  </activity>"""
+          if "USB_DEVICE_ATTACHED" not in s:
+              s = s.replace("</activity>", usb_intent, 1)
+
+          with open(p, "w") as f:
+              f.write(s)
+
+      - name: Đồng bộ & Biên dịch APK Debug
+        run: |
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Xuất file APK tải về
+        uses: actions/upload-artifact@v4
+        with:
+          name: tools-v3-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk

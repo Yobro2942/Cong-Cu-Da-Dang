@@ -34,7 +34,7 @@ jobs:
           fi
           cp -f *.png www/ 2>/dev/null || true
 
-      - name: Khởi tạo Capacitor & cài plugin gốc (Thông báo, NFC)
+      - name: Khởi tạo Capacitor & cài plugin gốc
         run: |
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/local-notifications@7 @capgo/capacitor-nfc
@@ -49,8 +49,19 @@ jobs:
             npx --yes @capacitor/assets generate --android --iconBackgroundColor '#0f172a'
           fi
 
-      - name: Thêm toàn bộ quyền (bao gồm OTG/USB & NFC) vào AndroidManifest.xml
+      - name: Cấu hình USB OTG, device_filter.xml & toàn bộ quyền Android
         run: |
+          mkdir -p android/app/src/main/res/xml
+          cat << 'EOF' > android/app/src/main/res/xml/device_filter.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <!-- Class 14 (0x0E) là chuẩn Video/UVC (bao gồm DJI Osmo Action 4 ở chế độ Webcam) -->
+              <usb-device class="14" subclass="1" protocol="0" />
+              <usb-device class="14" subclass="2" protocol="0" />
+              <usb-device class="239" subclass="2" protocol="1" />
+          </resources>
+          EOF
+
           python3 -c '
           p = "android/app/src/main/AndroidManifest.xml"
           with open(p, "r") as f:
@@ -78,8 +89,44 @@ jobs:
               <uses-permission android:name="android.permission.INTERNET" />
               <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
               <application"""
+          s = s.replace("<application", perms, 1)
+
+          usb_intent = """            <intent-filter>
+                          <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />
+                      </intent-filter>
+                      <meta-data
+                          android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"
+                          android:resource="@xml/device_filter" />
+                  </activity>"""
+          if "USB_DEVICE_ATTACHED" not in s:
+              s = s.replace("</activity>", usb_intent, 1)
+
           with open(p, "w") as f:
-              f.write(s.replace("<application", perms, 1))
+              f.write(s)
+          '
+
+      - name: Thêm thư viện UVC (JitPack / libausbc) vào Gradle
+        run: |
+          python3 -c '
+          # Thêm JitPack repository
+          s_path = "android/settings.gradle"
+          if not __import__("os").path.exists(s_path):
+              s_path = "android/build.gradle"
+          with open(s_path, "r") as f:
+              st = f.read()
+          if "jitpack.io" not in st:
+              st = st.replace("mavenCentral()", "mavenCentral()\n        maven { url \"https://jitpack.io\" }")
+              with open(s_path, "w") as f:
+                  f.write(st)
+
+          # Thêm dependency thư viện UVC vào app/build.gradle
+          b_path = "android/app/build.gradle"
+          with open(b_path, "r") as f:
+              bt = f.read()
+          if "AndroidUSBCamera" not in bt:
+              bt = bt.replace("dependencies {", "dependencies {\n    implementation \"com.github.jiangdongguo.AndroidUSBCamera:libausbc:3.3.3\"")
+              with open(b_path, "w") as f:
+                  f.write(bt)
           '
 
       - name: Đồng bộ & Biên dịch APK Debug

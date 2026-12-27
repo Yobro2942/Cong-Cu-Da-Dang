@@ -1,143 +1,26 @@
-name: Build Android APK
-
-on:
-  workflow_dispatch:
-  push:
-    branches: [ "main" ]
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Tải code từ repo
-        uses: actions/checkout@v4
-
-      - name: Cài Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      - name: Cài Java (JDK 21)
-        uses: actions/setup-java@v4
-        with:
-          distribution: "temurin"
-          java-version: "21"
-
-      - name: Đóng gói web vào thư mục www
-        run: |
-          mkdir -p www
-          if [ -f "index-v3_19.html" ]; then
-            cp index-v3_19.html www/index.html
-          else
-            cp index.html www/index.html
-          fi
-          cp -f *.png www/ 2>/dev/null || true
-
-      - name: Khởi tạo Capacitor & cài plugin gốc
-        run: |
-          npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/local-notifications@7 @capgo/capacitor-nfc
-          npx cap init "Tools v3" "com.yobro2942.tools" --web-dir www
-          npx cap add android
-
-      - name: Tự động tạo Icon cho Android từ 1798177575562.png
-        run: |
-          if [ -f "1798177575562.png" ]; then
-            mkdir -p assets
-            cp 1798177575562.png assets/icon.png
-            npx --yes @capacitor/assets generate --android --iconBackgroundColor '#0f172a'
-          fi
-
-      - name: Cấu hình USB OTG, device_filter.xml & toàn bộ quyền Android
-        run: |
-          mkdir -p android/app/src/main/res/xml
-          cat << 'EOF' > android/app/src/main/res/xml/device_filter.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <resources>
-              <!-- Class 14 (0x0E) là chuẩn Video/UVC (bao gồm DJI Osmo Action 4 ở chế độ Webcam) -->
-              <usb-device class="14" subclass="1" protocol="0" />
-              <usb-device class="14" subclass="2" protocol="0" />
-              <usb-device class="239" subclass="2" protocol="1" />
-          </resources>
-          EOF
-
-          python3 -c '
-          p = "android/app/src/main/AndroidManifest.xml"
-          with open(p, "r") as f:
-              s = f.read()
-          perms = """    <uses-feature android:name="android.hardware.usb.host" android:required="false" />
-              <uses-feature android:name="android.hardware.camera" android:required="false" />
-              <uses-feature android:name="android.hardware.nfc" android:required="false" />
-              <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
-              <uses-permission android:name="android.permission.CAMERA" />
-              <uses-permission android:name="android.permission.RECORD_AUDIO" />
-              <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
-              <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-              <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-              <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-              <uses-permission android:name="android.permission.NFC" />
-              <uses-permission android:name="android.permission.BLUETOOTH" />
-              <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
-              <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
-              <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
-              <uses-permission android:name="android.permission.VIBRATE" />
-              <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
-              <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
-              <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
-              <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
-              <uses-permission android:name="android.permission.INTERNET" />
-              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-              <application"""
-          s = s.replace("<application", perms, 1)
-
-          usb_intent = """            <intent-filter>
-                          <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />
-                      </intent-filter>
-                      <meta-data
-                          android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"
-                          android:resource="@xml/device_filter" />
-                  </activity>"""
-          if "USB_DEVICE_ATTACHED" not in s:
-              s = s.replace("</activity>", usb_intent, 1)
-
-          with open(p, "w") as f:
-              f.write(s)
-          '
-
       - name: Thêm thư viện UVC (JitPack / libausbc) vào Gradle
         run: |
           python3 -c '
-          # Thêm JitPack repository
-          s_path = "android/settings.gradle"
-          if not __import__("os").path.exists(s_path):
-              s_path = "android/build.gradle"
-          with open(s_path, "r") as f:
-              st = f.read()
-          if "jitpack.io" not in st:
-              st = st.replace("mavenCentral()", "mavenCentral()\n        maven { url \"https://jitpack.io\" }")
-              with open(s_path, "w") as f:
-                  f.write(st)
+          # 1. Chèn JitPack trực tiếp vào android/build.gradle (allprojects)
+          root_b = "android/build.gradle"
+          with open(root_b, "r") as f:
+              rt = f.read()
+          if "jitpack.io" not in rt:
+              if "allprojects" in rt:
+                  rt = rt.replace("mavenCentral()", "mavenCentral()\n        maven { url \"https://jitpack.io\" }")
+              else:
+                  rt += "\nallprojects {\n    repositories {\n        maven { url \"https://jitpack.io\" }\n    }\n}\n"
+              with open(root_b, "w") as f:
+                  f.write(rt)
 
-          # Thêm dependency thư viện UVC vào app/build.gradle
-          b_path = "android/app/build.gradle"
-          with open(b_path, "r") as f:
+          # 2. Chèn dependency và kho JitPack vào android/app/build.gradle
+          app_b = "android/app/build.gradle"
+          with open(app_b, "r") as f:
               bt = f.read()
+          if "jitpack.io" not in bt:
+              bt = bt.replace("repositories {", "repositories {\n    maven { url \"https://jitpack.io\" }")
           if "AndroidUSBCamera" not in bt:
               bt = bt.replace("dependencies {", "dependencies {\n    implementation \"com.github.jiangdongguo.AndroidUSBCamera:libausbc:3.3.3\"")
-              with open(b_path, "w") as f:
-                  f.write(bt)
+          with open(app_b, "w") as f:
+              f.write(bt)
           '
-
-      - name: Đồng bộ & Biên dịch APK Debug
-        run: |
-          npx cap sync android
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
-
-      - name: Xuất file APK tải về
-        uses: actions/upload-artifact@v4
-        with:
-          name: tools-v3-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk

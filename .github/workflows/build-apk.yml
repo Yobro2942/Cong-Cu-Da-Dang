@@ -126,7 +126,7 @@ jobs:
           if "jitpack.io" not in bt:
               bt = bt.replace("repositories {", "repositories {\n    maven { url \"https://jitpack.io\" }")
           if "AndroidUSBCamera" not in bt:
-              bt = bt.replace("dependencies {", "dependencies {\n    implementation \"com.github.jiangdongguo.AndroidUSBCamera:libausbc:3.3.3\"")
+              bt = bt.replace("dependencies {", "dependencies {\n    implementation \"com.github.jiangdongguo.AndroidUSBCamera:libausbc:3.2.7\"")
           with open(app_b, "w") as f:
               f.write(bt)
           '

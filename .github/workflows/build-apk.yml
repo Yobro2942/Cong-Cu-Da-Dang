@@ -37,9 +37,17 @@ jobs:
       - name: Khởi tạo Capacitor & cài plugin gốc (Thông báo, NFC)
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/local-notifications @capgo/capacitor-nfc
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/local-notifications@7 @capgo/capacitor-nfc
           npx cap init "Tools v3" "com.yobro2942.tools" --web-dir www
           npx cap add android
+
+      - name: Tự động tạo Icon cho Android từ 1798177575562.png
+        run: |
+          if [ -f "1798177575562.png" ]; then
+            mkdir -p assets
+            cp 1798177575562.png assets/icon.png
+            npx --yes @capacitor/assets generate --android --iconBackgroundColor '#0f172a'
+          fi
 
       - name: Thêm toàn bộ quyền (bao gồm OTG/USB & NFC) vào AndroidManifest.xml
         run: |

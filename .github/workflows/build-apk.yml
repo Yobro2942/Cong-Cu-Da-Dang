@@ -1,32 +1,89 @@
 
+name: Build Tools v3 APK
+
+"on":
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Prepare web files
+        run: |
+          mkdir -p www
+
+          if [ -f "index-v3_19.html" ]; then
+            cp index-v3_19.html www/index.html
+          else
+            cp index.html www/index.html
+          fi
+
+          cp -f *.png www/ 2>/dev/null || true
+
+      - name: Install Capacitor and plugins
+        run: |
+          npm init -y
+
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+
+          npm install @capacitor/local-notifications@7
+
+          npm install @capacitor-community/bluetooth-le@7.2.0
+
+          npm install @capgo/capacitor-nfc@7
+
+          npx cap init "Tools v3" "com.yobro2942.tools" --web-dir www
+
+          npx cap add android
+
+      - name: Generate Android icon
+        run: |
+          if [ -f "1798177575562.png" ]; then
+            mkdir -p assets
+            cp 1798177575562.png assets/icon.png
+            npx --yes @capacitor/assets generate --android --iconBackgroundColor '#0f172a'
+          fi
+
       - name: Configure Android permissions
         run: |
           python3 - <<'PY'
           import xml.etree.ElementTree as ET
 
           path = "android/app/src/main/AndroidManifest.xml"
+          android_uri = "http://schemas.android.com/apk/res/android"
 
-          ANDROID = "http://schemas.android.com/apk/res/android"
-
-          # Giữ nguyên prefix android khi ghi XML
-          ET.register_namespace("android", ANDROID)
+          ET.register_namespace("android", android_uri)
 
           tree = ET.parse(path)
           root = tree.getroot()
-
-          A = "{" + ANDROID + "}"
+          A = "{" + android_uri + "}"
 
           permissions = [
               ("android.permission.NFC", {}),
-              ("android.permission.BLUETOOTH", {
-                  "maxSdkVersion": "30"
-              }),
-              ("android.permission.BLUETOOTH_ADMIN", {
-                  "maxSdkVersion": "30"
-              }),
-              ("android.permission.BLUETOOTH_SCAN", {
-                  "usesPermissionFlags": "neverForLocation"
-              }),
+              ("android.permission.BLUETOOTH", {"maxSdkVersion": "30"}),
+              ("android.permission.BLUETOOTH_ADMIN", {"maxSdkVersion": "30"}),
+              ("android.permission.BLUETOOTH_SCAN", {"usesPermissionFlags": "neverForLocation"}),
               ("android.permission.BLUETOOTH_CONNECT", {}),
               ("android.permission.ACCESS_FINE_LOCATION", {}),
               ("android.permission.ACCESS_COARSE_LOCATION", {}),
@@ -43,13 +100,11 @@
               for item in root.findall("uses-permission")
           }
 
-          for name, attributes in permissions:
+          for name, extra in permissions:
               if name not in existing:
                   attrs = {A + "name": name}
-                  attrs.update({
-                      A + key: value
-                      for key, value in attributes.items()
-                  })
+                  for key, value in extra.items():
+                      attrs[A + key] = value
                   ET.SubElement(root, "uses-permission", attrs)
 
           features = [
@@ -75,14 +130,29 @@
                       }
                   )
 
-          tree.write(
-              path,
-              encoding="utf-8",
-              xml_declaration=True
-          )
-
-          # Kiểm tra XML sau khi ghi
+          tree.write(path, encoding="utf-8", xml_declaration=True)
           ET.parse(path)
-
-          print("AndroidManifest.xml is valid!")
+          print("AndroidManifest.xml validated successfully")
           PY
+
+      - name: Sync Capacitor
+        run: npx cap sync android
+
+      - name: Build APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Prepare APK download
+        run: |
+          mkdir -p output
+          cp android/app/build/outputs/apk/debug/app-debug.apk output/Tools-v3-Android.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tools-v3-Android-APK
+          path: output/Tools-v3-Android.apk
+          if-no-files-found: error
+          retention-days: 30

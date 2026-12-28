@@ -32,29 +32,34 @@ jobs:
       - name: Prepare web files
         run: |
           mkdir -p www
-
           if [ -f "index-v3_19.html" ]; then
             cp index-v3_19.html www/index.html
           else
             cp index.html www/index.html
           fi
-
           cp -f *.png www/ 2>/dev/null || true
 
       - name: Install Capacitor and plugins
         run: |
           npm init -y
 
-          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npm install @capacitor/core@7
+          npm install @capacitor/cli@7
+          npm install @capacitor/android@7
 
+          # Clipboard native Android
+          npm install @capacitor/clipboard@7
+
+          # Notifications
           npm install @capacitor/local-notifications@7
 
+          # Bluetooth BLE
           npm install @capacitor-community/bluetooth-le@7.2.0
 
+          # NFC
           npm install @capgo/capacitor-nfc@7
 
           npx cap init "Tools v3" "com.yobro2942.tools" --web-dir www
-
           npx cap add android
 
       - name: Generate Android icon
@@ -72,7 +77,6 @@ jobs:
 
           path = "android/app/src/main/AndroidManifest.xml"
           android_uri = "http://schemas.android.com/apk/res/android"
-
           ET.register_namespace("android", android_uri)
 
           tree = ET.parse(path)

@@ -1,119 +1,165 @@
-name: Build Android APK
+name: Build Tools v3 Android APK
 
 on:
-  workflow_dispatch:
-  push:
-    branches: [ "main" ]
+workflow_dispatch:
+push:
+branches: ["main"]
+
+permissions:
+contents: read
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
+build:
+runs-on: ubuntu-latest
 
-    steps:
-      - name: Tải code từ repo
-        uses: actions/checkout@v4
+steps:
+  - name: Tải code từ repo
+    uses: actions/checkout@v4
 
-      - name: Cài Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
+  - name: Cài Node.js
+    uses: actions/setup-node@v4
+    with:
+      node-version: 20
 
-      - name: Cài Java (JDK 21)
-        uses: actions/setup-java@v4
-        with:
-          distribution: "temurin"
-          java-version: "21"
+  - name: Cài Java JDK 21
+    uses: actions/setup-java@v4
+    with:
+      distribution: temurin
+      java-version: "21"
 
-      - name: Đóng gói web vào thư mục www
-        run: |
-          mkdir -p www
-          if [ -f "index-v3_19.html" ]; then
-            cp index-v3_19.html www/index.html
-          else
-            cp index.html www/index.html
-          fi
-          cp -f *.png www/ 2>/dev/null || true
+  - name: Đóng gói giao diện web
+    run: |
+      mkdir -p www
 
-      - name: Khởi tạo Capacitor & cài plugin gốc
-        run: |
-          npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/local-notifications@7 @capgo/capacitor-nfc
-          npx cap init "Tools v3" "com.yobro2942.tools" --web-dir www
-          npx cap add android
+      if [ -f "index-v3_19.html" ]; then
+        cp index-v3_19.html www/index.html
+      else
+        cp index.html www/index.html
+      fi
 
-      - name: Tự động tạo Icon cho Android từ 1798177575562.png
-        run: |
-          if [ -f "1798177575562.png" ]; then
-            mkdir -p assets
-            cp 1798177575562.png assets/icon.png
-            npx --yes @capacitor/assets generate --android --iconBackgroundColor '#0f172a'
-          fi
+      cp -f *.png www/ 2>/dev/null || true
 
-      - name: Cấu hình USB OTG, device_filter.xml & toàn bộ quyền Android
-        shell: python
-        run: |
-          import os
-          os.makedirs("android/app/src/main/res/xml", exist_ok=True)
-          with open("android/app/src/main/res/xml/device_filter.xml", "w") as f:
-              f.write('''<?xml version="1.0" encoding="utf-8"?>
-          <resources>
-              <usb-device class="14" subclass="1" protocol="0" />
-              <usb-device class="14" subclass="2" protocol="0" />
-              <usb-device class="239" subclass="2" protocol="1" />
-          </resources>
-          ''')
+  - name: Khởi tạo Capacitor và cài plugin
+    run: |
+      npm init -y
 
-          p = "android/app/src/main/AndroidManifest.xml"
-          with open(p, "r") as f:
-              s = f.read()
+      npm install \
+        @capacitor/core@7 \
+        @capacitor/cli@7 \
+        @capacitor/android@7 \
+        @capacitor/local-notifications@7 \
+        @capacitor-community/bluetooth-le@7 \
+        @capgo/capacitor-nfc@7 \
+        @adeunis/capacitor-serial
 
-          perms = """    <uses-feature android:name="android.hardware.usb.host" android:required="false" />
-              <uses-feature android:name="android.hardware.camera" android:required="false" />
-              <uses-feature android:name="android.hardware.nfc" android:required="false" />
-              <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
-              <uses-permission android:name="android.permission.CAMERA" />
-              <uses-permission android:name="android.permission.RECORD_AUDIO" />
-              <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
-              <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-              <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-              <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-              <uses-permission android:name="android.permission.NFC" />
-              <uses-permission android:name="android.permission.BLUETOOTH" />
-              <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
-              <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
-              <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
-              <uses-permission android:name="android.permission.VIBRATE" />
-              <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
-              <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
-              <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
-              <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
-              <uses-permission android:name="android.permission.INTERNET" />
-              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-              <application"""
-          s = s.replace("<application", perms, 1)
+      npx cap init "Tools v3" "com.yobro2942.tools" --web-dir www
 
-          usb_intent = """            <intent-filter>
-                          <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />
-                      </intent-filter>
-                      <meta-data
-                          android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"
-                          android:resource="@xml/device_filter" />
-                  </activity>"""
-          if "USB_DEVICE_ATTACHED" not in s:
-              s = s.replace("</activity>", usb_intent, 1)
+      npx cap add android
 
-          with open(p, "w") as f:
-              f.write(s)
+  - name: Tạo icon Android
+    run: |
+      if [ -f "1798177575562.png" ]; then
+        mkdir -p assets
+        cp 1798177575562.png assets/icon.png
 
-      - name: Đồng bộ & Biên dịch APK Debug
-        run: |
-          npx cap sync android
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
+        npx --yes @capacitor/assets generate \
+          --android \
+          --iconBackgroundColor '#0f172a'
+      fi
 
-      - name: Xuất file APK tải về
-        uses: actions/upload-artifact@v4
-        with:
-          name: tools-v3-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+  - name: Cấu hình quyền Android và USB OTG
+    shell: python
+    run: |
+      import os
+
+      os.makedirs("android/app/src/main/res/xml", exist_ok=True)
+
+      with open("android/app/src/main/res/xml/device_filter.xml", "w") as f:
+          f.write("""<?xml version="1.0" encoding="utf-8"?>
+      <resources>
+          <usb-device class="2" />
+          <usb-device class="255" />
+      </resources>
+      """)
+
+      p = "android/app/src/main/AndroidManifest.xml"
+
+      with open(p, "r") as f:
+          s = f.read()
+
+      permissions = """
+          <uses-feature android:name="android.hardware.usb.host"
+              android:required="false" />
+
+          <uses-feature android:name="android.hardware.nfc"
+              android:required="false" />
+
+          <uses-feature android:name="android.hardware.bluetooth_le"
+              android:required="false" />
+
+          <uses-permission android:name="android.permission.NFC" />
+
+          <uses-permission android:name="android.permission.BLUETOOTH"
+              android:maxSdkVersion="30" />
+
+          <uses-permission android:name="android.permission.BLUETOOTH_ADMIN"
+              android:maxSdkVersion="30" />
+
+          <uses-permission android:name="android.permission.BLUETOOTH_SCAN"
+              android:usesPermissionFlags="neverForLocation" />
+
+          <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
+          <uses-permission android:name="android.permission.CAMERA" />
+          <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+          <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+          <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+          <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+          <uses-permission android:name="android.permission.INTERNET" />
+          <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+          <uses-permission android:name="android.permission.VIBRATE" />
+      """
+
+      if "android.permission.NFC" not in s:
+          s = s.replace("<application", permissions + "\n    <application", 1)
+
+      usb_intent = """
+              <intent-filter>
+                  <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />
+              </intent-filter>
+              <meta-data
+                  android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"
+                  android:resource="@xml/device_filter" />
+      """
+
+      if "USB_DEVICE_ATTACHED" not in s:
+          s = s.replace("</activity>", usb_intent + "\n                </activity>", 1)
+
+      with open(p, "w") as f:
+          f.write(s)
+
+  - name: Đồng bộ plugin Capacitor
+    run: |
+      npx cap sync android
+
+  - name: Biên dịch APK
+    run: |
+      cd android
+      chmod +x gradlew
+      ./gradlew assembleDebug
+
+  - name: Đổi tên APK
+    run: |
+      mkdir -p output
+      cp android/app/build/outputs/apk/debug/app-debug.apk \
+         output/Tools-v3-Android.apk
+
+  - name: Xuất APK để tải xuống
+    uses: actions/upload-artifact@v4
+    with:
+      name: Tools-v3-Android-APK
+      path: output/Tools-v3-Android.apk
+      if-no-files-found: error
+      retention-days: 30
